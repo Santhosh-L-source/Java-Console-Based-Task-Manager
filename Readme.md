@@ -1,157 +1,282 @@
-# Java Console-Based Task & Habit Manager
+# TaskForge – Personal Task & Habit Tracker
 
-A Java console application that allows users to manage tasks with priorities and categories, track daily habits with streaks, and persist all data to plain text files between runs.
+TaskForge is a RESTful web application built using Java and Spring Boot to manage daily tasks and track personal habits.
 
-## 🎯 Features
+It allows users to create and manage tasks, organize them by category and priority, mark tasks as completed, and track daily habit streaks.
 
-- **Add Tasks:** Create tasks with a title, `Priority` enum (`LOW`, `MEDIUM`, `HIGH`), and category.
-- **Unique Task IDs:** Automatically generate a unique ID for every task.
-- **List & Sort Tasks:** Display incomplete tasks first and completed tasks afterward.
-- **Complete Tasks:** Mark tasks as completed using their unique ID.
-- **Filter Tasks:** Filter tasks by category or by priority.
-- **Habit Tracking & Streaks:** Add habits, mark them done today, and track both `currentStreak` and `longestStreak` using `LocalDate` and `ChronoUnit.DAYS`.
-- **File Persistence:** Automatically load tasks (`tasks.txt`) and habits (`habits.txt`) on startup and save on exit using `BufferedReader` and `BufferedWriter`.
-- **Error Handling:** Gracefully handle missing/corrupted data files and invalid user inputs without crashing.
+## Features
 
-## 🛠️ Technologies Used
+### Task Management
+- Create new tasks.
+- Retrieve all tasks.
+- Filter tasks by category.
+- Mark tasks as completed.
+- Assign priorities: LOW, MEDIUM, HIGH.
 
-- Java 21
-- `ArrayList` & Java Collections Framework
-- `java.time.LocalDate` & `ChronoUnit`
-- `BufferedReader` / `BufferedWriter` (File I/O)
-- Enums, Composition & Exception Handling (`try/catch`)
+### Habit Tracking
+- Create new habits.
+- Retrieve all habits.
+- Mark habits as completed for the day.
+- Track current streak.
+- Track longest streak.
+- Store the last completed date.
+- Prevent multiple streak increases on the same day.
 
-## 📁 Project Structure
+### Additional Features
+- RESTful API architecture.
+- Database integration using Spring Data JPA.
+- In-memory H2 database.
+- Automatic ID generation.
+- HTTP 404 responses for missing resources.
+
+## Technologies Used
+
+| Technology | Purpose |
+|---|---|
+| Java | Programming language |
+| Spring Boot | Backend framework |
+| Spring Web | REST API development |
+| Spring Data JPA | Database operations |
+| Hibernate | ORM |
+| H2 Database | In-memory database |
+| Maven | Dependency management |
+| Lombok | Reducing boilerplate code |
+| Postman | API testing |
+| IntelliJ IDEA | Development environment |
+
+## Project Structure
 
 ```text
-TaskManager/
+src/main/java/com/taskforge/
 │
-├── src/
-│   ├── Main.java
+├── SkillmeApplication.java
+│
+├── controller/
+│   ├── TaskController.java
+│   └── HabitController.java
+│
+├── entity/
 │   ├── Task.java
-│   ├── TaskList.java
-│   ├── Priority.java
-│   ├── Habit.java
-│   ├── HabitTracker.java
-│   └── FileStorage.java
+│   └── Habit.java
 │
-└── Readme.md
+├── repository/
+│   ├── TaskRepository.java
+│   └── HabitRepository.java
+│
+├── service/
+│   ├── TaskService.java
+│   └── HabitService.java
+│
+└── enums/
+    └── Priority.java
+
+src/main/resources/
+└── application.properties
 ```
 
-## ⚙️ How to Run
+## Getting Started
 
 ### Prerequisites
 
-- Install JDK 21 or later.
-- Install IntelliJ IDEA or any Java-supported IDE.
+Make sure you have installed:
 
-### Step 1: Clone the Repository
+- Java Development Kit (JDK)
+- IntelliJ IDEA or another Java IDE
+- Maven
+- Postman (for API testing)
+
+### Installation
+
+**1. Clone the repository**
 
 ```bash
 git clone YOUR_GITHUB_REPOSITORY_URL
 ```
 
-### Step 2: Navigate to the Project Directory
+**2. Open the project**
 
-```bash
-cd TaskManager
+Open the cloned project in IntelliJ IDEA.
+
+**3. Configure the application**
+
+Check your `application.properties` file:
+
+```properties
+spring.application.name=taskforge
+
+spring.datasource.url=jdbc:h2:mem:taskforge
+spring.datasource.driver-class-name=org.h2.Driver
+spring.datasource.username=sa
+spring.datasource.password=
+
+spring.jpa.hibernate.ddl-auto=update
+
+spring.h2.console.enabled=true
+spring.h2.console.path=/h2-console
 ```
 
-### Step 3: Compile the Java Files
+**4. Run the application**
 
-```bash
-javac -d out src/*.java
-```
+Run `SkillmeApplication.java`.
 
-### Step 4: Run the Application
-
-```bash
-java -cp out Main
-```
-
-## 💻 Application Menu
+The application starts at:
 
 ```text
-1. Add Task
-2. List Tasks
-3. Complete Task
-4. Filter Tasks
-5. Add Habit
-6. Mark Habit Done Today
-7. List Habits
-8. Exit
-
-Enter the Choice:
+http://localhost:8080
 ```
 
-## 📌 Sample Output
+## REST API Endpoints
+
+### Task APIs
+
+| HTTP Method | Endpoint | Description |
+|---|---|---|
+| POST | `/tasks` | Create a task |
+| GET | `/tasks` | Retrieve all tasks |
+| GET | `/tasks?category=Learning` | Filter tasks by category |
+| PUT | `/tasks/{id}/complete` | Mark a task as completed |
+
+### Habit APIs
+
+| HTTP Method | Endpoint | Description |
+|---|---|---|
+| POST | `/habits` | Create a habit |
+| GET | `/habits` | Retrieve all habits |
+| PUT | `/habits/{id}/mark-done` | Mark a habit as completed |
+
+## API Testing Examples
+
+### 1. Create a Task
+
+**POST** `/tasks`
+
+Request body:
+
+```json
+{
+  "title": "Learn Spring Boot",
+  "category": "Learning",
+  "completed": false,
+  "priority": "HIGH"
+}
+```
+
+### 2. Retrieve All Tasks
+
+**GET**
 
 ```text
-Enter your choice: 1
-
-Enter task title:
-Learn Java
-
-Enter priority:
-High
-
-Enter your choice: 1
-
-Enter task title:
-Learn Spring Boot
-
-Enter priority:
-Medium
-
-Enter your choice: 2
-
-========= TASK LIST =========
-
-1 Learn Java High [PENDING]
-2 Learn Spring Boot Medium [PENDING]
-
-Enter your choice: 3
-
-Enter the Task ID:
-1
-
-Task Completed
-
-Enter your choice: 2
-
-========= TASK LIST =========
-
-2 Learn Spring Boot Medium [PENDING]
-1 Learn Java High [DONE]
+http://localhost:8080/tasks
 ```
 
-## 📚 Concepts Learned
+### 3. Filter Tasks by Category
 
-1. Classes and Objects
-2. Constructors and Instance Variables
-3. Getters and Setters
-4. Encapsulation
-5. ArrayList and Collections
-6. For-each Loops
-7. Conditional Statements
-8. Switch Statements
-9. Scanner for User Input
-10. Comparator and Sorting
+**GET**
 
-## 🚀 Future Improvements
+```text
+http://localhost:8080/tasks?category=Learning
+```
 
-- Add task due dates.
-- Filter tasks by priority.
-- Delete existing tasks.
-- Store tasks permanently using file handling.
-- Build a graphical user interface.
+### 4. Complete a Task
 
-## 👨‍💻 Author
+**PUT**
+
+```text
+http://localhost:8080/tasks/1/complete
+```
+
+### 5. Create a Habit
+
+**POST** `/habits`
+
+Request body:
+
+```json
+{
+  "name": "Daily Coding",
+  "currStreak": 0,
+  "longestStreak": 0
+}
+```
+
+### 6. Retrieve All Habits
+
+**GET**
+
+```text
+http://localhost:8080/habits
+```
+
+### 7. Mark a Habit as Completed
+
+**PUT**
+
+```text
+http://localhost:8080/habits/1/mark-done
+```
+
+## H2 Database Console
+
+The H2 database console is available at:
+
+```text
+http://localhost:8080/h2-console
+```
+
+Connection details:
+
+| Property | Value |
+|---|---|
+| JDBC URL | `jdbc:h2:mem:taskforge` |
+| Username | `sa` |
+| Password | Leave empty |
+
+Note: The configured in-memory database loses its data when the application stops.
+
+## Error Handling
+
+The application handles missing task and habit IDs using HTTP 404 Not Found responses.
+
+Examples:
+
+```text
+PUT /tasks/999/complete
+PUT /habits/999/mark-done
+```
+
+Expected response: `404 Not Found`.
+
+## Learning Outcomes
+
+Through this project, I gained practical experience with:
+
+- Building REST APIs using Spring Boot.
+- Understanding the MVC architecture.
+- Creating JPA entities and repositories.
+- Performing database operations using Spring Data JPA.
+- Implementing business logic in service classes.
+- Handling HTTP requests using REST controllers.
+- Testing APIs using Postman.
+- Working with H2 databases.
+- Implementing habit streak tracking using Java Date and Time API.
+
+## Future Improvements
+
+- Add user authentication and authorization.
+- Implement task deadlines and overdue task filtering.
+- Add pagination and sorting.
+- Introduce request validation.
+- Add a React frontend.
+- Replace H2 with MySQL or PostgreSQL.
+
+## Author
 
 **Santhosh L**
 
-Java Developer | Spring Boot | Data Structures & Algorithms
+Computer Science and Engineering Student
+
+GitHub: Add your GitHub profile link.
 
 ---
 
-*This project was developed as part of my Java learning journey to strengthen my understanding of object-oriented programming and Java collections.*
+*TaskForge – Organize your tasks. Build better habits. Track your progress.*
