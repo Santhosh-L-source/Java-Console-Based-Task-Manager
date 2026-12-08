@@ -275,7 +275,7 @@ Through this project, I gained practical experience with:
 
 Computer Science and Engineering Student
 
-GitHub: Add your GitHub profile link.
+GitHub: https://github.com/Santhosh-L-source/Java-Console-Based-Task-Manager
 
 ---
 
